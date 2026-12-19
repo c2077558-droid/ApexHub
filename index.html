@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexHUD — Monitor de FPS y Temperatura para Android</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #000000;
+      --bg-card: #111111;
+      --border: #222222;
+      --text-primary: #FFFFFF;
+      --text-secondary: #9A9AA0;
+      --accent: #FF2A2A;
+      --accent-hover: #E02222;
+      --font-display: 'Chakra Petch', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+    }
+
+    /* Barra superior */
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 2px;
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Contenedor */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero / Descarga */
+    .hero {
+      text-align: center;
+      padding: 72px 20px 56px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 42, 42, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(255, 42, 42, 0.4);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 6vw, 56px);
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 17px;
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 16px 32px;
+      border-radius: 12px;
+      text-decoration: none;
+      box-shadow: 0 0 28px rgba(255, 42, 42, 0.35);
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn-download:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .meta-info {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Secciones */
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2.section-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      letter-spacing: 1px;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+    }
+
+    /* Grid de características */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Pasos de instalación */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .step-num {
+      font-family: var(--font-display);
+      background: var(--accent);
+      color: #FFFFFF;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Política de privacidad */
+    .privacy-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .privacy-box h3 {
+      font-size: 16px;
+      margin: 22px 0 8px;
+      color: var(--text-primary);
+    }
+
+    .privacy-box p, .privacy-box li {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .privacy-box ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="logo">
+      <span class="logo-dot"></span> APEXHUD
+    </a>
+    <div class="nav-links">
+      <a href="#funciones">Funciones</a>
+      <a href="#instalar">Cómo Instalar</a>
+      <a href="#privacidad">Privacidad</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Versión 1.0 • Android 8.0+</span>
+      <h1>TELEMETRÍA EN TIEMPO REAL PARA TUS JUEGOS</h1>
+      <p>Monitorea FPS reales, temperatura de batería/SoC, caídas de rendimiento y sesiones de juego con una interfaz OLED minimalista sin anuncios.</p>
+      
+      <!-- REEMPLAZA EL ENLACE DE ABAJO POR TU LINK DE MEDIAFIRE -->
+      <a href="https://www.mediafire.com/file/fwen62omew1fn0v/ApexHUD.apk/file" target="_blank" rel="noopener" class="btn-download">
+        ⬇ DESCARGAR APEXHUD (APK)
+      </a>
+      
+      <div class="meta-info">
+        Descarga directa vía MediaFire • Almacenamiento 100% local • Compatible con Teléfonos y Tablets
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="funciones">
+      <h2 class="section-title">Características Principales</h2>
+      <div class="features-grid">
+        <div class="card">
+          <h3>Overlay Flotante (HUD)</h3>
+          <p>Visualiza tus FPS y temperatura en vivo encima de Free Fire, COD Mobile, Genshin Impact o cualquier juego, con ventana arrastrable.</p>
+        </div>
+        <div class="card">
+          <h3>Historial y Gráficas</h3>
+          <p>Graba tus partidas automáticamente y analiza curvas de FPS vs. Temperatura junto con el registro exacto de frame drops.</p>
+        </div>
+        <div class="card">
+          <h3>Estética OLED Personalizable</h3>
+          <p>Ahorra batería con fondo negro puro y elige entre los temas Stealth (Blanco), Crimson (Rojo) o Cobalt (Azul).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="instalar">
+      <h2 class="section-title">Guía de Instalación</h2>
+      <div class="steps">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div>
+            <strong>Descarga el archivo APK</strong>
+            <p style="font-size:14px; color:var(--text-secondary);">Presiona el botón de descarga superior para obtener el archivo desde MediaFire.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div>
+            <strong>Instala la aplicación</strong>
+            <p style="font-size:14px; color:var(--text-secondary);">Abre el archivo descargado en tu teléfono o tablet y concede el permiso de instalar aplicaciones desconocidas si Android lo solicita.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div>
+            <strong>Activa el permiso de superposición</strong>
+            <p style="font-size:14px; color:var(--text-secondary);">Dentro de ApexHUD, presiona <em>ACTIVAR</em> y habilita "Mostrar sobre otras aplicaciones" para ver el monitor encima de tus juegos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacidad" style="border-bottom: none;">
+      <h2 class="section-title">Política de Privacidad</h2>
+      <div class="privacy-box">
+        <p><strong>Última actualización:</strong> 19 de diciembre de 2026</p>
+        <p>Esta Política de Privacidad describe cómo la aplicación móvil <strong>ApexHUD</strong> trata la información del usuario y los datos técnicos del dispositivo.</p>
+
+        <h3>1. Privacidad Primero</h3>
+        <p>ApexHUD funciona completamente de manera local en su dispositivo Android. No recopilamos, transmitimos, vendemos ni almacenamos información personal en servidores externos.</p>
+
+        <h3>2. Datos Procesados Localmente</h3>
+        <ul>
+          <li><strong>Métricas de hardware:</strong> FPS en tiempo real, temperatura de batería/SoC, uso de RAM y tasa de refresco de pantalla (Hz).</li>
+          <li><strong>Historial de sesiones:</strong> Registros de rendimiento generados al activar el monitor flotante, almacenados exclusivamente en la memoria interna privada del dispositivo.</li>
+          <li><strong>Juegos instalados:</strong> Consultas locales del sistema (<code>&lt;queries&gt;</code>) para detectar títulos compatibles y permitir su lanzamiento rápido.</li>
+        </ul>
+
+        <h3>3. Permisos Utilizados</h3>
+        <ul>
+          <li><strong>Mostrar sobre otras aplicaciones (<code>SYSTEM_ALERT_WINDOW</code>):</strong> Para dibujar el indicador flotante de FPS y temperatura encima de los videojuegos.</li>
+          <li><strong>Servicio en primer plano (<code>FOREGROUND_SERVICE</code>):</strong> Para mantener activa la lectura de sensores mientras juega.</li>
+          <li><strong>Notificaciones (<code>POST_NOTIFICATIONS</code>):</strong> Para mostrar el aviso del sistema mientras el servicio de monitoreo está activo.</li>
+        </ul>
+
+        <h3>4. Contacto</h3>
+        <p>Para consultas o soporte sobre ApexHUD, puede escribir a: <strong>c2077558@gmail.com</strong> (reemplaza este correo por el tuyo).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 ApexHUD — Todos los derechos reservados.
+  </footer>
+
+</body>
+</html>
